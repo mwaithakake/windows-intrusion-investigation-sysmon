@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Platform** | TryHackMe (Easy), Log Analysis / Windows Forensics |
+| **Platform** | TryHackMe, Log Analysis / Windows Forensics |
 | **Host** | THM-JCOLLINS |
 | **User account** | THM-JCOLLINS\j.collins (LogonId `0x32D90`, session 1) |
 | **Evidence** | Sysmon Operational log (`.evtx`), PowerShell Operational log (`.evtx`) |
@@ -89,6 +89,7 @@ All times UTC, 2026-10-02, user `THM-JCOLLINS\j.collins`, LogonId `0x32D90`.
 
 **Why it matters.** Identity, network and process listing are common first steps for someone orienting themselves on a host. The spacing between commands (2 to 4 seconds) is consistent with typed, interactive use. The parent GUID in all five children matches PowerShell 1576's own ProcessGuid, so the grouping is confirmed.
 
+<img width="1092" height="528" alt="09" src="https://github.com/user-attachments/assets/51cf7889-a55e-4eca-aa73-677fef5cfc8a" />
 ![PowerShell 1576 session start](screenshots/07-powershell-session-start.png)
 
 *Figure 2: PowerShell 1576 starting, with parent explorer.exe 4408 (ParentProcessGuid `{...6e75-6abe-5500...}`).*
@@ -105,6 +106,7 @@ All times UTC, 2026-10-02, user `THM-JCOLLINS\j.collins`, LogonId `0x32D90`.
 
 **Why it matters.** `mshta.exe` is the Windows host for `.hta` files, which can run script with the user's privileges. The working directory of every process in this chain is `Downloads`, tying the whole chain to that folder. This is the earliest event in the execution chain, and the parent GUID links it to the same explorer instance as Finding 1.
 
+<img width="1089" height="543" alt="01" src="https://github.com/user-attachments/assets/ae2911e6-2432-4767-af38-ea33e1582e5f" />
 ![mshta process creation](screenshots/01-mshta-execution.png)
 
 *Figure 4: mshta.exe (6052) launching `pipeline-check.hta`, parent explorer.exe 4408.*
