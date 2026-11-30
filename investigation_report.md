@@ -1,13 +1,14 @@
-# Investigation Report: Handbook for the Recently Compromised
+# Incident Investigation Report: Windows Workstation Compromise via HTA Execution
 
 | | |
 |---|---|
-| **Platform** | TryHackMe, Log Analysis / Windows Forensics |
+| **Environment** | TryHackMe lab scenario (Log Analysis / Windows Forensics) |
+| **Scenario** | Handbook for the Recently Compromised |
 | **Host** | THM-JCOLLINS |
 | **User account** | THM-JCOLLINS\j.collins (LogonId `0x32D90`, session 1) |
 | **Evidence** | Sysmon Operational log (`.evtx`), PowerShell Operational log (`.evtx`) |
 | **Activity window** | 2026-10-02, 05:01 to 05:03 UTC |
-| **Analyst** | Martha Waithaka |
+| **Analyst** | _Your name_ |
 
 ---
 
@@ -75,7 +76,8 @@ All times UTC, 2026-10-02, user `THM-JCOLLINS\j.collins`, LogonId `0x32D90`.
 | 05:02:08.209 | powershell (1776) → schtasks (5800) | `StudioPipelineSync` task creation command run | Sysmon 1 |
 
 ### Process tree
-<img width="1306" height="770" alt="image" src="https://github.com/user-attachments/assets/62aa9f56-ef87-482f-846c-37c3d739fdbd" />
+
+![Process tree from explorer.exe 4408](https://github.com/user-attachments/assets/62aa9f56-ef87-482f-846c-37c3d739fdbd)
 
 *Figure 1: Both branches start from the same explorer.exe instance. Purple is the interactive PowerShell session; coral is the mshta execution chain.*
 
@@ -89,13 +91,11 @@ All times UTC, 2026-10-02, user `THM-JCOLLINS\j.collins`, LogonId `0x32D90`.
 
 **Why it matters.** Identity, network and process listing are common first steps for someone orienting themselves on a host. The spacing between commands (2 to 4 seconds) is consistent with typed, interactive use. The parent GUID in all five children matches PowerShell 1576's own ProcessGuid, so the grouping is confirmed.
 
-
-<img width="1092" height="528" alt="09" src="https://github.com/user-attachments/assets/51cf7889-a55e-4eca-aa73-677fef5cfc8a" />
-![PowerShell 1576 session start](screenshots/07-powershell-session-start.png)
+![PowerShell 1576 session start](https://github.com/user-attachments/assets/51cf7889-a55e-4eca-aa73-677fef5cfc8a)
 
 *Figure 2: PowerShell 1576 starting, with parent explorer.exe 4408 (ParentProcessGuid `{...6e75-6abe-5500...}`).*
 
-![Children of PowerShell 1576](screenshots/08-powershell-1576-children.png)
+![Children of PowerShell 1576](https://github.com/user-attachments/assets/b1f4fd31-de0d-4f40-86a5-29d400b145ab)
 
 *Figure 3: Every process launched by PowerShell 1576, newest first.*
 
@@ -107,8 +107,7 @@ All times UTC, 2026-10-02, user `THM-JCOLLINS\j.collins`, LogonId `0x32D90`.
 
 **Why it matters.** `mshta.exe` is the Windows host for `.hta` files, which can run script with the user's privileges. The working directory of every process in this chain is `Downloads`, tying the whole chain to that folder. This is the earliest event in the execution chain, and the parent GUID links it to the same explorer instance as Finding 1.
 
-<img width="1089" height="543" alt="01" src="https://github.com/user-attachments/assets/ae2911e6-2432-4767-af38-ea33e1582e5f" />
-![mshta process creation](screenshots/01-mshta-execution.png)
+![mshta process creation](https://github.com/user-attachments/assets/ae2911e6-2432-4767-af38-ea33e1582e5f)
 
 *Figure 4: mshta.exe (6052) launching `pipeline-check.hta`, parent explorer.exe 4408.*
 
@@ -125,17 +124,15 @@ The follow-up events confirm that this ran as written:
 
 **Why it matters.** `certutil` is a legitimate certificate tool that can also fetch files from URLs. Resolving it by wildcard rather than by name, together with a hidden window and execution policy bypass, are all choices that reduce what is visible to the user and to simple string-based detections.
 
-<img width="1084" height="576" alt="02" src="https://github.com/user-attachments/assets/cabab367-cb9a-4267-ac4b-9b2bd324d146" />
-![PowerShell 2052 with certutil command](screenshots/02-powershell-certutil-command.png)
+![PowerShell 2052 with certutil command](https://github.com/user-attachments/assets/cabab367-cb9a-4267-ac4b-9b2bd324d146)
 
 *Figure 5: Hidden PowerShell 2052 carrying the certutil download command, parent mshta.exe 6052.*
 
-<img width="1090" height="569" alt="03" src="https://github.com/user-attachments/assets/66b31cac-8a17-41c7-98f3-13529e3ed51c" />
-![certutil process creation](screenshots/03-certutil-process.png)
+![certutil process creation](https://github.com/user-attachments/assets/66b31cac-8a17-41c7-98f3-13529e3ed51c)
 
 *Figure 6: certutil.exe (5032) running `-urlcache -f` against `pipeline-cdn.thm:8088`.*
 
-![certutil writing the script to Temp](screenshots/04-certutil-file-write.png)
+![certutil writing the script to Temp](https://github.com/user-attachments/assets/ecff56d7-513a-4bb2-acd5-b330b1b0062d)
 
 *Figure 7: Sysmon Event ID 11, certutil.exe creating `Temp\pipeline-sync.ps1`.*
 
@@ -156,7 +153,7 @@ The follow-up events confirm that this ran as written:
 
 The decoded Base64 value is a flag from the TryHackMe room and is not reproduced in this report.
 
-![Script block log, Event ID 4104](screenshots/06-scriptblock-4104-redacted.png)
+![Script block log, Event ID 4104](https://github.com/user-attachments/assets/31979a4e-ea45-4daf-9584-4e79ad0d7137)
 
 *Figure 8: Event ID 4104 showing the obfuscated script. The Base64 line is redacted.*
 
@@ -180,7 +177,7 @@ schtasks /create /tn StudioPipelineSync /tr "powershell -nop -w hidden -f C:\Use
 
 **Why it matters.** A task that triggers at logon and runs a hidden script is a standard way to keep code running after a reboot. The task name resembles a legitimate studio pipeline tool. The parent GUID of `schtasks.exe` matches PowerShell 1776, and the command line is identical to the one in the script block log from Finding 4, which links the two sources.
 
-![schtasks process creation](screenshots/05-schtasks-creation.png)
+![schtasks process creation](https://github.com/user-attachments/assets/eb7303f1-122b-4219-a2d9-e81807d79fbb)
 
 *Figure 9: schtasks.exe (5800) creating `StudioPipelineSync`, parent PowerShell 1776.*
 
@@ -190,7 +187,7 @@ schtasks /create /tn StudioPipelineSync /tr "powershell -nop -w hidden -f C:\Use
 
 A single time-window query over the Sysmon log returns all five processes in the chain: mshta, PowerShell 2052, certutil, PowerShell 1776 and schtasks. It shows a full sequence from `.hta` launch to scheduled-task command in 2.97 seconds (05:02:05.238 to 05:02:08.209).
 
-![Attack chain query](screenshots/09-attack-chain-query.png)
+![Attack chain query](https://github.com/user-attachments/assets/0c5bd731-d543-4f79-971f-2f0a93f2d4f0)
 
 *Figure 10: Chain query output, read from bottom to top (oldest event last). `StartTime` and `EndTime` in the query are local time (UTC+3).*
 
