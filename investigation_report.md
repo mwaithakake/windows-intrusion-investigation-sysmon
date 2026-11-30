@@ -130,6 +130,7 @@ The follow-up events confirm that this ran as written:
 
 *Figure 5: Hidden PowerShell 2052 carrying the certutil download command, parent mshta.exe 6052.*
 
+<img width="1090" height="569" alt="03" src="https://github.com/user-attachments/assets/66b31cac-8a17-41c7-98f3-13529e3ed51c" />
 ![certutil process creation](screenshots/03-certutil-process.png)
 
 *Figure 6: certutil.exe (5032) running `-urlcache -f` against `pipeline-cdn.thm:8088`.*
