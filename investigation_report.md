@@ -76,6 +76,8 @@ All times UTC, 2026-10-02, user `THM-JCOLLINS\j.collins`, LogonId `0x32D90`.
 
 ### Process tree
 
+<img width="1306" height="770" alt="image" src="https://github.com/user-attachments/assets/62aa9f56-ef87-482f-846c-37c3d739fdbd" />
+
 ![Process tree from explorer.exe 4408](screenshots/10-process-tree.png)
 
 *Figure 1: Both branches start from the same explorer.exe instance. Purple is the interactive PowerShell session; coral is the mshta execution chain.*
