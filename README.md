@@ -27,3 +27,8 @@ I reconstructed a multi-stage intrusion from raw event logs, tracing each step f
 - Timeline building with UTC normalisation
 
 
+## Repository contents
+
+- [`README.md`](README.md): project overview (this file)
+- [`investigation_report.md`](investigation_report.md): full investigation report
+- [`screenshots/`](evidence.md): evidence referenced in the report
