@@ -7,7 +7,7 @@
 | **User account** | THM-JCOLLINS\j.collins (LogonId `0x32D90`, session 1) |
 | **Evidence** | Sysmon Operational log (`.evtx`), PowerShell Operational log (`.evtx`) |
 | **Activity window** | 2026-10-02, 05:01 to 05:03 UTC |
-| **Analyst** | _Your name_ |
+| **Analyst** | Martha Waithaka |
 
 ---
 
@@ -75,8 +75,6 @@ All times UTC, 2026-10-02, user `THM-JCOLLINS\j.collins`, LogonId `0x32D90`.
 | 05:02:08.209 | powershell (1776) → schtasks (5800) | `StudioPipelineSync` task creation command run | Sysmon 1 |
 
 ### Process tree
-
-<img width="1306" height="770" alt="image" src="https://github.com/user-attachments/assets/62aa9f56-ef87-482f-846c-37c3d739fdbd" />
 
 ![Process tree from explorer.exe 4408](screenshots/10-process-tree.png)
 
@@ -287,3 +285,47 @@ The room supplies exported logs only, so some questions sit outside the evidence
 - Writing indicators, detection ideas and recommendations from the findings
 
 ---
+
+## Appendix A: Queries used
+
+Open a saved log in Event Viewer with *Action > Open Saved Log*. PowerShell queries below use the file path from my lab; replace it with yours.
+
+**Find events mentioning a value (for example a PID or filename):**
+```powershell
+Get-WinEvent -Path 'Z:\Microsoft-Windows-Sysmon%4Operational.evtx' |
+  Where-Object { $_.Message -match 'pipeline-check|certutil' } |
+  Format-List TimeCreated, Id, Message
+```
+
+**Match a process by its own ProcessId, not its parent:**
+```powershell
+Get-WinEvent -Path 'Z:\Microsoft-Windows-Sysmon%4Operational.evtx' |
+  Where-Object { $_.Message -match '(?m)^\s*ProcessId: 5864' } |
+  Format-List TimeCreated, Id, Message
+```
+
+**Children of a given parent PID, as a table:**
+```powershell
+Get-WinEvent -Path 'Z:\Microsoft-Windows-Sysmon%4Operational.evtx' |
+  Where-Object { $_.Id -eq 1 } |
+  ForEach-Object {
+    $d=@{}; ([xml]$_.ToXml()).Event.EventData.Data | ForEach-Object { $d[$_.Name]=$_.'#text' }
+    if ($d.ParentProcessId -eq '1576') { [pscustomobject]@{Time=$d.UtcTime; PID=$d.ProcessId; Image=Split-Path $d.Image -Leaf; Parent=Split-Path $d.ParentImage -Leaf; ParentPID=$d.ParentProcessId} }
+  } | Format-Table
+```
+
+**The attack chain in a time window (local time, UTC+3):**
+```powershell
+Get-WinEvent -FilterHashtable @{Path='Z:\Microsoft-Windows-Sysmon%4Operational.evtx'; Id=1; StartTime='10/2/2026 8:02:05 AM'; EndTime='10/2/2026 8:02:09 AM'} |
+  ForEach-Object {
+    $d=@{}; ([xml]$_.ToXml()).Event.EventData.Data | ForEach-Object { $d[$_.Name]=$_.'#text' }
+    [pscustomobject]@{Time=$d.UtcTime; PID=$d.ProcessId; Image=Split-Path $d.Image -Leaf; ParentPID=$d.ParentProcessId; CommandLine=$d.CommandLine}
+  } | Format-List
+```
+
+**Find a script block by its ID in the PowerShell log:**
+```powershell
+Get-WinEvent -Path '<path-to-powershell-log>.evtx' |
+  Where-Object { $_.Message -match '2b2a68a0-ea6a-43f8-b971-4b2db58eeff6' } |
+  Format-List TimeCreated, Id, Message
+```
