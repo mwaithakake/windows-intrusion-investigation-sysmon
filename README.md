@@ -1,6 +1,6 @@
-# Windows Host Compromise Investigation: Handbook for the Recently Compromised
+# Windows Workstation Compromise Investigation: HTA Execution to Scheduled-Task Persistence
 
-A log-analysis investigation of a compromised Windows workstation, built from Sysmon and PowerShell event logs (`.evtx`). Completed on TryHackMe (Easy, Log Analysis / Windows Forensics).
+A log-analysis investigation of a compromised Windows workstation, built from Sysmon and PowerShell event logs (`.evtx`). Completed in a TryHackMe lab environment (Log Analysis / Windows Forensics).
 
 **Full write-up:** [investigation_report.md](investigation_report.md)
 
@@ -26,9 +26,10 @@ I reconstructed a multi-stage intrusion from raw event logs, tracing each step f
 - Process-tree reconstruction using ProcessGuid / ParentProcessGuid
 - Timeline building with UTC normalisation
 
-
 ## Repository contents
 
-- [`README.md`](README.md): project overview (this file)
-- [`investigation_report.md`](investigation_report.md): full investigation report
-- [`screenshots/`](evidence.md): evidence referenced in the report
+| File | Description |
+|---|---|
+| [README.md](README.md) | Project overview |
+| [investigation_report.md](investigation_report.md) | Full investigation report, including timeline, findings, IOCs and evidence screenshots |
+
