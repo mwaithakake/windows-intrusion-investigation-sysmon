@@ -8,7 +8,7 @@
 | **User account** | THM-JCOLLINS\j.collins (LogonId `0x32D90`, session 1) |
 | **Evidence** | Sysmon Operational log (`.evtx`), PowerShell Operational log (`.evtx`) |
 | **Activity window** | 2026-10-02, 05:01 to 05:03 UTC |
-| **Analyst** | _Your name_ |
+| **Analyst** | Martha Waithaka |
 
 ---
 
