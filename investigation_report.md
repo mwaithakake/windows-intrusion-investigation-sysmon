@@ -75,8 +75,7 @@ All times UTC, 2026-10-02, user `THM-JCOLLINS\j.collins`, LogonId `0x32D90`.
 | 05:02:08.209 | powershell (1776) → schtasks (5800) | `StudioPipelineSync` task creation command run | Sysmon 1 |
 
 ### Process tree
-
-![Process tree from explorer.exe 4408](screenshots/10-process-tree.png)
+<img width="1306" height="770" alt="image" src="https://github.com/user-attachments/assets/62aa9f56-ef87-482f-846c-37c3d739fdbd" />
 
 *Figure 1: Both branches start from the same explorer.exe instance. Purple is the interactive PowerShell session; coral is the mshta execution chain.*
 
