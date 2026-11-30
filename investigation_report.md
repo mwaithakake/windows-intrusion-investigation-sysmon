@@ -89,6 +89,7 @@ All times UTC, 2026-10-02, user `THM-JCOLLINS\j.collins`, LogonId `0x32D90`.
 
 **Why it matters.** Identity, network and process listing are common first steps for someone orienting themselves on a host. The spacing between commands (2 to 4 seconds) is consistent with typed, interactive use. The parent GUID in all five children matches PowerShell 1576's own ProcessGuid, so the grouping is confirmed.
 
+
 <img width="1092" height="528" alt="09" src="https://github.com/user-attachments/assets/51cf7889-a55e-4eca-aa73-677fef5cfc8a" />
 ![PowerShell 1576 session start](screenshots/07-powershell-session-start.png)
 
@@ -124,6 +125,7 @@ The follow-up events confirm that this ran as written:
 
 **Why it matters.** `certutil` is a legitimate certificate tool that can also fetch files from URLs. Resolving it by wildcard rather than by name, together with a hidden window and execution policy bypass, are all choices that reduce what is visible to the user and to simple string-based detections.
 
+<img width="1084" height="576" alt="02" src="https://github.com/user-attachments/assets/cabab367-cb9a-4267-ac4b-9b2bd324d146" />
 ![PowerShell 2052 with certutil command](screenshots/02-powershell-certutil-command.png)
 
 *Figure 5: Hidden PowerShell 2052 carrying the certutil download command, parent mshta.exe 6052.*
