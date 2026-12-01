@@ -155,7 +155,7 @@ The decoded Base64 value is a flag from the TryHackMe room and is not reproduced
 
 ![Script block log, Event ID 4104](https://github.com/user-attachments/assets/31979a4e-ea45-4daf-9584-4e79ad0d7137)
 
-*Figure 8: Event ID 4104 showing the obfuscated script. The Base64 line is redacted.*
+*Figure 8: Event ID 4104 showing the obfuscated script.*
 
 ---
 
